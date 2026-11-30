@@ -37,9 +37,10 @@ final class WCOS_Premium_Upsell {
 		}
 
 		$product_link = sprintf(
-			'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+			'<a href="%1$s" target="_blank" rel="noopener noreferrer" style="font-weight: 700;" aria-label="%2$s">%3$s <span aria-hidden="true">↗</span></a>',
 			esc_url(self::product_url()),
-			esc_html__('Advanced Order Actions ↗', 'wc-order-splitter')
+			esc_attr__('Upgrade Premium (opens in a new tab)', 'wc-order-splitter'),
+			esc_html__('Upgrade Premium', 'wc-order-splitter')
 		);
 
 		array_splice($links, min(1, count($links)), 0, array($product_link));
