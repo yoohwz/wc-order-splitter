@@ -71,7 +71,7 @@ final class WCOS_Compat_Upgrade_Acceptance_Smoke {
 		self::assert(in_array($storage, array('legacy', 'hpos', 'hpos-sync', 'local'), true), 'The storage-mode binding is invalid.');
 		self::assert(is_plugin_active('wcos-legacy-1-4-11/wc-order-splitter.php'), 'The in-place candidate is not active at the baseline plugin path.');
 		self::assert(!is_plugin_active('wc-order-splitter/wc-order-splitter.php'), 'The mapped checkout must remain inactive during the isolated in-place upgrade proof.');
-		self::assert(defined('WC_ORDER_SPLITTER_VERSION') && '1.5.0' === WC_ORDER_SPLITTER_VERSION, 'The replacement candidate does not declare version 1.5.0.');
+		self::assert(defined('WC_ORDER_SPLITTER_VERSION') && '1.5.1' === WC_ORDER_SPLITTER_VERSION, 'The replacement candidate does not declare version 1.5.1.');
 		self::assert(is_array(self::$fixture) && 1 === (int) self::$fixture['authority_schema_version'], 'The WOS-COMPAT-007 baseline fixture is unavailable.');
 		self::assert(self::BASELINE_SHA === (string) self::$fixture['baseline_sha'], 'The fixture baseline SHA is not the exact public 1.4.11 source.');
 		self::assert(self::BASELINE_TREE === (string) self::$fixture['baseline_tree'], 'The fixture baseline tree is not exact.');

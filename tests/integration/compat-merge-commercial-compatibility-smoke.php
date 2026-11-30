@@ -1325,7 +1325,7 @@ final class WCOS_Compat_Merge_Commercial_Matrix {
 		$readme_file = dirname(__DIR__, 2) . '/readme.txt';
 		$plugin_source = file_get_contents($plugin_file);
 		$readme_source = file_get_contents($readme_file);
-		self::assert(false !== strpos($plugin_source, 'Version: 1.5.0') && false !== strpos($readme_source, 'Stable tag: 1.5.0'), 'Version or Stable tag changed during compatibility work.');
+		self::assert(false !== strpos($plugin_source, 'Version: 1.5.1') && false !== strpos($readme_source, 'Stable tag: 1.5.1'), 'Version or Stable tag changed during compatibility work.');
 
 		self::$results['non_regression'] = array(
 			'cases' => '5,17,24,79-86',

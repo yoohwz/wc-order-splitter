@@ -2459,7 +2459,7 @@ final class WCOS_Compat_Merge_Financial_Matrix {
 		$root = dirname(__DIR__, 2);
 		$plugin = file_get_contents($root . '/wc-order-splitter.php');
 		$readme = file_get_contents($root . '/readme.txt');
-		self::assert(false !== strpos($plugin, 'Version: 1.5.0') && false !== strpos($readme, 'Stable tag: 1.5.0'), 'Version or Stable tag changed during WOS-COMPAT-006.');
+		self::assert(false !== strpos($plugin, 'Version: 1.5.1') && false !== strpos($readme, 'Stable tag: 1.5.1'), 'Version or Stable tag changed during WOS-COMPAT-006.');
 		self::assert(is_file($root . '/inc/backend/actions/merge-order.php') && false === has_action('wp_ajax_merge_order'), 'Legacy Merge handler was restored or registered.');
 
 		self::$results['non_regression'] = array(
