@@ -475,24 +475,24 @@ try {
 	WCOS_Split_Confirmation_Store::delete($allowed_drift_confirmation['operation_id']);
 	update_option('order_splitter_status_allowed', array('wc-completed', 'packed', 'wc-on-hold', 'wc-not-registered'));
 
-	/* A pre-policy transient cannot execute, while an old durable journal retains old semantics. */
+	/* A pre-policy confirmation cannot execute, while an old durable journal retains old semantics. */
 	$stale_source = wcos_compat_split_order('completed', array(array($product, 3)));
 	$order_ids[] = $stale_source->get_id();
 	$stale_item_id = (int) key($stale_source->get_items('line_item'));
 	$stale_preflight = (new WCOS_Split_WooCommerce_Adapter())->manual_preflight($stale_source);
 	$stale_confirmation = WCOS_Split_Confirmation_Store::create($stale_source, array('stale-child' => array($stale_item_id => '1.000000')), $stale_preflight, $user_id);
 	$stale_key = 'wcos_split_confirm_' . hash('sha256', sanitize_key($stale_confirmation['operation_id']));
-	$stale_record = get_transient($stale_key);
+	$stale_record = get_option($stale_key);
 	unset($stale_record['commercial_policy']);
 	$stale_record['schema_version'] = WCOS_Split_Confirmation_Store::SCHEMA_VERSION - 1;
-	set_transient($stale_key, $stale_record, WCOS_Split_Confirmation_Store::TTL);
+	update_option($stale_key, $stale_record, false);
 	$stale_rejected = false;
 	try {
 		WCOS_Split_Confirmation_Store::verify($stale_source, $stale_confirmation['operation_id'], $stale_confirmation['confirmation_token'], $user_id);
 	} catch (WCOS_Split_Confirmation_Exception $exception) {
 		$stale_rejected = 'commercial_policy_changed' === $exception->get_reason();
 	}
-	wcos_compat_split_assert($stale_rejected, 'A pre-policy transient executed without durable journal authority.');
+	wcos_compat_split_assert($stale_rejected, 'A pre-policy confirmation executed without durable journal authority.');
 	WCOS_Split_Confirmation_Store::delete($stale_confirmation['operation_id']);
 
 	$old_source = wcos_compat_split_order('pending', array(array($product, 3)));

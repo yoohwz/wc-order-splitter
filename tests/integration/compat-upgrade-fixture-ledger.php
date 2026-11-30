@@ -130,6 +130,7 @@ function wcos_compat_007_ledger_authorities(array $ledger) {
 function wcos_compat_007_ledger_delete_authorities(array $ledger) {
 	foreach (wcos_compat_007_ledger_authorities($ledger) as $authority) {
 		delete_transient($authority['transient_key']);
+		if ('split' === $authority['type']) { delete_option($authority['transient_key']); }
 		if ('' !== $authority['journal_option']) { delete_option($authority['journal_option']); }
 	}
 }
@@ -202,6 +203,9 @@ function wcos_compat_007_ledger_related_order_ids(array $order_ids, array $ledge
 function wcos_compat_007_ledger_assert_authorities_absent(array $ledger) {
 	$operation_ids = array();
 	foreach (wcos_compat_007_ledger_authorities($ledger) as $authority) {
+		if ('split' === $authority['type']) {
+			wcos_compat_007_ledger_assert(false === get_option($authority['transient_key']), 'A recorded WOS-COMPAT-007 Manual Split confirmation option survived cleanup.');
+		}
 		wcos_compat_007_ledger_assert(false === get_transient($authority['transient_key']), 'A recorded WOS-COMPAT-007 transient authority survived cleanup.');
 		wcos_compat_007_ledger_assert(false === get_option('_transient_' . $authority['transient_key'], false), 'A recorded WOS-COMPAT-007 transient option survived cleanup.');
 		wcos_compat_007_ledger_assert(false === get_option('_transient_timeout_' . $authority['transient_key'], false), 'A recorded WOS-COMPAT-007 transient timeout survived cleanup.');

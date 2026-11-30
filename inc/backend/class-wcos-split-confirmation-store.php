@@ -25,8 +25,17 @@ final class WCOS_Split_Confirmation_Exception extends RuntimeException {
 final class WCOS_Split_Confirmation_Store {
     const SCHEMA_VERSION = 3;
     const TTL = 1800;
+    private const OPTION_PREFIX = 'wcos_split_confirm_';
+    private const CLEANUP_HOOK = 'wcos_cleanup_expired_split_confirmations';
+    private const CLEANUP_BATCH_SIZE = 100;
 
     private static $verified_source_signatures = array();
+
+    public static function bootstrap() {
+        add_action(self::CLEANUP_HOOK, array(__CLASS__, 'cleanup_expired'));
+        // Core's daily event also covers abandoned Reviews and deduplicated cleanup events.
+        add_action('delete_expired_transients', array(__CLASS__, 'cleanup_expired'));
+    }
 
     public static function create(WC_Order $source, array $plan, array $preflight, $user_id) {
         $user_id = absint($user_id);
@@ -118,9 +127,11 @@ final class WCOS_Split_Confirmation_Store {
             WCOS_Price_Precision_Scope::end($precision_token);
         }
 
-        if (!set_transient(self::key($operation_id), $record, self::TTL)) {
+        if (!add_option(self::key($operation_id), $record, '', false)) {
             throw new RuntimeException(__('Unable to create the temporary Split confirmation record.', 'wc-order-splitter'));
         }
+
+        wp_schedule_single_event($record['expires_at'] + 1, self::CLEANUP_HOOK);
 
         return array(
             'operation_id' => $operation_id,
@@ -139,7 +150,7 @@ final class WCOS_Split_Confirmation_Store {
             throw new WCOS_Split_Confirmation_Exception('invalid_identity', __('The Split confirmation identity is invalid.', 'wc-order-splitter'));
         }
 
-        $record = get_transient(self::key($operation_id));
+        $record = get_option(self::key($operation_id), null);
         if (!is_array($record)) {
             return self::durable_replay($source, $operation_id);
         }
@@ -149,7 +160,7 @@ final class WCOS_Split_Confirmation_Store {
         if (absint($record['source_order_id']) !== $source->get_id() || absint($record['user_id']) !== $user_id) {
             throw new WCOS_Split_Confirmation_Exception('owner_mismatch', __('The Split confirmation does not belong to this user and order.', 'wc-order-splitter'));
         }
-        if (empty($record['expires_at']) || (int) $record['expires_at'] < time()) {
+        if (self::is_expired($record, time())) {
             self::delete($operation_id);
             return self::durable_replay($source, $operation_id);
         }
@@ -276,7 +287,46 @@ final class WCOS_Split_Confirmation_Store {
         if (!self::is_uuid($operation_id)) {
             return false;
         }
-        return delete_transient(self::key($operation_id));
+        return delete_option(self::key($operation_id));
+    }
+
+    public static function cleanup_expired() {
+        global $wpdb;
+
+        // Confirmation options are immutable, and older inserts normally expire first.
+        $keys = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id ASC LIMIT %d",
+                $wpdb->esc_like(self::OPTION_PREFIX) . '%',
+                self::CLEANUP_BATCH_SIZE
+            )
+        );
+        $now = time();
+        $expired = 0;
+        foreach ($keys as $key) {
+            $record = get_option($key, null);
+            if (is_array($record) && self::is_expired($record, $now) && delete_option($key)) {
+                ++$expired;
+            }
+        }
+
+        // Core keeps misses in a shared cache entry with no TTL. Invalidate it
+        // when it contains Split misses to avoid restoring stale negatives for options.
+        $notoptions = wp_cache_get('notoptions', 'options');
+        foreach (array_keys((array) $notoptions) as $key) {
+            if (0 === strpos((string) $key, self::OPTION_PREFIX)) {
+                wp_cache_delete('notoptions', 'options');
+                break;
+            }
+        }
+
+        if (self::CLEANUP_BATCH_SIZE === $expired) {
+            wp_schedule_single_event($now + MINUTE_IN_SECONDS, self::CLEANUP_HOOK);
+        }
+    }
+
+    private static function is_expired(array $record, $now) {
+        return empty($record['expires_at']) || (int) $record['expires_at'] < $now;
     }
 
     private static function durable_replay(WC_Order $source, $operation_id) {
@@ -356,7 +406,7 @@ final class WCOS_Split_Confirmation_Store {
     }
 
     private static function key($operation_id) {
-        return 'wcos_split_confirm_' . hash('sha256', sanitize_key((string) $operation_id));
+        return self::OPTION_PREFIX . hash('sha256', sanitize_key((string) $operation_id));
     }
 
     private static function is_uuid($value) {
