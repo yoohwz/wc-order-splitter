@@ -5,8 +5,8 @@ policy. CI does not interpret Issues, review prose, approval comments or ruleset
 
 ## Human goal, Codex delivery, Human merge
 
-1. **Human** gives Codex a goal and owns product, scope and safety decisions,
-   merge authorization, releases and production actions.
+1. **Human** gives Codex a goal and owns product, scope and safety decisions.
+   The repository owner retains merge, release and production authority.
 2. **Codex** confirms scope and acceptance criteria, selects the risk lane, and
    owns planning, implementation, validation, review, corrections and PR
    evidence. Use one branch and one draft PR by default. Record the brief
@@ -15,11 +15,11 @@ policy. CI does not interpret Issues, review prose, approval comments or ruleset
    the exact base SHA when all states must be preserved. Reuse an existing
    Issue when it defines the task; a direct brief is sufficient for new work
    without an Issue.
-3. **Human** accepts the result and may squash-merge or explicitly authorize
-   Codex to squash-merge the verified head. Resolve review threads and let
-   GitHub enforce its native ruleset. When merging on authorization, require
-   the approved head to match and confirm the actual merged commit. ChatGPT
-   handoffs are optional for routine delivery.
+3. **Human** accepts the result. The repository owner may squash-merge or
+   explicitly authorize Codex to squash-merge the verified head. Resolve
+   review threads and let GitHub enforce its native ruleset. When merging on
+   authorization, require the approved head to match and confirm the actual
+   merged commit. ChatGPT handoffs are optional for routine delivery.
 
 ### Fast and Controlled lanes
 
@@ -56,7 +56,7 @@ PR conversation and review submissions, branch, exact head, checks and open
 findings before resuming. Preserve existing scope, Human decisions, unresolved
 findings and task-specific authority. If current records cannot resolve a
 material ambiguity, identify what is missing before acting. Route a legacy
-`Finalize` request to the current PR handoff and confirm Human authorization
+`Finalize` request to the current PR handoff and confirm owner authorization
 for the verified head before any merge. Legacy handoff records provide context
 and never grant new merge or release authority. `Technical Review` still routes
 to an independent reviewer.
@@ -68,7 +68,8 @@ Record the lane, scope, current head, local and runtime evidence including any
 limitations, native Required CI, and applicable review and corrections in the
 PR. Resolve blocking findings and review threads, mark the verified PR ready,
 and record one `READY_FOR_HUMAN_MERGE` handoff. A changed head invalidates the
-handoff until the updated evidence is recorded and Human authorizes that head.
+handoff until the updated evidence is recorded and the owner authorizes that
+head.
 
 End a task-state handoff with exactly one copy-ready hint in the PR and in the
 user-facing response when there is a next action. The hint grants no authority.

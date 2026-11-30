@@ -247,8 +247,9 @@ new certificate and explicit rebound WOS-REL-001 Human authority are present:
    release job rechecks remote identities after its approval, binds the existing
    immutable tag and attaches only the authenticated ZIP and manifest. Notes
    come from the public version's `changelog.txt` entry, not governance prose.
-   For WOS-REL-001, follow the task-specific ChatGPT post-publication acceptance
-   and closeout recorded on Issue #55.
+   For WOS-REL-001, ChatGPT performs post-publication acceptance and closes
+   the task separately. See [Issue #55](https://github.com/yoohwz/wc-order-splitter/issues/55)
+   for task-specific authority.
 
 ## Pending and recovery states
 

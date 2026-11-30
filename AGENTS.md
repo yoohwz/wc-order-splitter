@@ -21,10 +21,10 @@ corrections. Choose the Fast or Controlled lane by semantic risk. A fresh,
 source-read-only Independent Codex Reviewer reviews CRITICAL changes and changes
 to safety controls. Keep PRs draft while implementation, CI or required review
 is incomplete. Use native Required CI, resolve review threads and let GitHub
-enforce its ruleset at squash merge. Human must explicitly authorize merge of
-the verified head. Merge permission does not authorize release, package, tag,
-publication or deployment. Never weaken product tests, production gates or
-repository protection to make governance pass.
+enforce its ruleset at squash merge. The repository owner must explicitly
+authorize merge of the verified head. Merge permission does not authorize
+release, package, tag, publication or deployment. Never weaken product tests,
+production gates or repository protection to make governance pass.
 
 Use one `Next:` hint when a task-state handoff has a clear next action, as
 defined in `docs/workflow.md`.
