@@ -310,6 +310,18 @@ final class WCOS_Split_Confirmation_Store {
             }
         }
 
+        // Core caches missing and deleted option names in a shared entry with no TTL.
+        // Prune these one-time keys even when expiry or replay already removed the database row.
+        $notoptions = wp_cache_get('notoptions', 'options');
+        if (is_array($notoptions)) {
+            $remaining = array_filter($notoptions, static function($key) {
+                return 0 !== strpos($key, self::OPTION_PREFIX);
+            }, ARRAY_FILTER_USE_KEY);
+            if (count($remaining) !== count($notoptions)) {
+                wp_cache_set('notoptions', $remaining, 'options');
+            }
+        }
+
         if (self::CLEANUP_BATCH_SIZE === $expired) {
             wp_schedule_single_event($now + MINUTE_IN_SECONDS, self::CLEANUP_HOOK);
         }

@@ -196,6 +196,15 @@ try {
 	wcos_p2_adapter_assert(null === WCOS_Operation_Journal::get(wc_get_order($enabled_source_id), $expired_operation)
 		&& $source_signature_before === WCOS_Order_Contract_Snapshot::source_signature(wc_get_order($enabled_source_id)), 'Rejected confirmations created authority or changed the source order.');
 
+	// An expiry request can leave a cached miss after removing the last expired row.
+	$unrelated_missing_key = 'wcos_test_missing_' . wp_generate_uuid4();
+	get_option($unrelated_missing_key);
+	$notoptions = wp_cache_get('notoptions', 'options');
+	wcos_p2_adapter_assert(isset($notoptions[$expired_key], $notoptions[$unrelated_missing_key]), 'Expected cached misses were not populated.');
+	WCOS_Split_Confirmation_Store::cleanup_expired();
+	$notoptions = wp_cache_get('notoptions', 'options');
+	wcos_p2_adapter_assert(!isset($notoptions[$expired_key]) && isset($notoptions[$unrelated_missing_key]), 'Split cleanup retained the confirmation miss or disturbed another option miss.');
+
 	$alloptions = wp_load_alloptions();
 	wcos_p2_adapter_assert(!isset($alloptions[$live_key]), 'Manual Split confirmation was autoloaded.');
 	wcos_p2_adapter_assert(wp_cache_flush(), 'Unable to flush the object cache before production Confirm.');
