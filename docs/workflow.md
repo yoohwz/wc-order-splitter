@@ -67,9 +67,9 @@ Keep the PR in draft until implementation, required review and CI are complete.
 Record the lane, scope, current head, local and runtime evidence including any
 limitations, native Required CI, and applicable review and corrections in the
 PR. Resolve blocking findings and review threads, mark the verified PR ready,
-and record one `READY_FOR_HUMAN_MERGE` handoff. A changed head invalidates the
-handoff until the updated evidence is recorded and the owner authorizes that
-head.
+and record one `READY_FOR_HUMAN_MERGE` handoff. A changed head invalidates
+the prior handoff and merge authorization. Record updated evidence before
+issuing a new handoff. Merge requires owner authorization for the new head.
 
 End a task-state handoff with exactly one copy-ready hint in the PR and in the
 user-facing response when there is a next action. The hint grants no authority.
