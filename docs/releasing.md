@@ -1,8 +1,9 @@
 # WordPress.org publisher
 
-This is a release-only control plane, not a normal PR merge gate. Native
-`Required CI` and ChatGPT Finalize remain authoritative for merging. Explicit
-owner publication authority is still required. No workflow parses Issue comments.
+This control plane handles release operations. Normal PRs follow the
+[engineering workflow](workflow.md), including native `Required CI` and explicit
+owner merge authority. Publication requires separate explicit owner authority.
+No workflow parses Issue comments.
 
 ## Trust and identity
 
@@ -31,7 +32,7 @@ against the actual GitHub API digest before safe extraction, not merely recorded
 ## Local-first Plugin Check preflight (mandatory)
 
 The release sequence is: **Codex stages and checks locally -> fixes/classifies
-locally -> exact-head CI and Independent Review -> ChatGPT Acceptance -> fresh
+locally -> exact-head CI and Independent Review -> Human acceptance -> fresh
 RELEASE_CERT when product bytes changed -> GitHub Prepare independent check ->
 separately authorized publication**. GitHub Actions is not the primary discovery
 or fix loop, and local evidence never replaces the independent GitHub gate.
@@ -81,10 +82,11 @@ Before requesting Prepare:
    in the task/PR handoff. Redact machine paths, credentials and private runtime
    data before posting evidence externally. Zero **blocking** ERRORs and no
    unresolved actionable warnings are required before the later Prepare request.
-6. Complete native exact-head CI and fresh Independent Review, then ChatGPT
-   Acceptance. Product edits invalidate the old certificate for the changed tree;
-   obtain explicit candidate/freeze authority and a fresh RELEASE_CERT, then bind
-   the new accepted candidate/digest/certificate to publication Human authority.
+6. Complete native exact-head CI and fresh Independent Review, then obtain Human
+   acceptance under the engineering workflow. Product edits invalidate the old
+   certificate for the changed tree. Obtain explicit candidate/freeze authority
+   and a fresh RELEASE_CERT, then bind the new accepted candidate, digest and
+   certificate to explicit Human publication authority.
    A policy decision or merge permission alone does not authorize certification,
    Prepare, packaging or publication.
 
@@ -245,7 +247,8 @@ new certificate and explicit rebound WOS-REL-001 Human authority are present:
    release job rechecks remote identities after its approval, binds the existing
    immutable tag and attaches only the authenticated ZIP and manifest. Notes
    come from the public version's `changelog.txt` entry, not governance prose.
-   ChatGPT performs post-publication acceptance and closes WOS-REL-001 separately.
+   For WOS-REL-001, follow the task-specific ChatGPT post-publication acceptance
+   and closeout recorded on Issue #55.
 
 ## Pending and recovery states
 

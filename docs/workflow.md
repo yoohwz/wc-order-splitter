@@ -3,36 +3,79 @@
 WOS keeps product assurance proportional to the changed paths. GitHub owns merge
 policy. CI does not interpret Issues, review prose, approval comments or rulesets.
 
-## Create, Run, Finalize
+## Human goal, Codex delivery, Human merge
 
-1. **ChatGPT — `Create <TASK_ID>`:** resolve accepted source and record one Issue
-   with scope, invariants, evidence, review needs and completion criteria.
-2. **Codex — `Run <TASK_ID>`:** read the Issue and comments, inspect the current
-   branch/PR/head and resume existing work. Implement on one branch, open a draft
-   PR, run proportional local checks, and wait for native `Required CI`. Obtain
-   fresh Independent Codex Review when required. Keep corrections in that PR.
-   Report `READY_TO_FINALIZE: <TASK_ID>` with evidence; do not merge.
-3. **ChatGPT — `Finalize <TASK_ID>`:** verify the exact current head, successful
-   native CI, scope, product evidence and required independent review. Resolve
-   review threads and perform Acceptance. The repository owner's explicit
-   `Finalize` is conditional permission to squash-merge that unchanged accepted
-   head. Mark the PR ready and attempt squash merge with the expected head.
-   GitHub's ruleset/merge API makes the final enforcement decision. Confirm the
-   actual merged commit; do not invent a second merge-policy engine.
+1. **Human** gives Codex a goal and owns product, scope and safety decisions,
+   merge authorization, releases and production actions.
+2. **Codex** confirms scope and acceptance criteria, selects the risk lane, and
+   owns planning, implementation, validation, review, corrections and PR
+   evidence. Use one branch and one draft PR by default. Record the brief
+   (goal, scope, acceptance criteria, validation, lane and expected production
+   gate map) in the PR or its linked Issue. The map may reference the code at
+   the exact base SHA when all states must be preserved. Reuse an existing
+   Issue when it defines the task; a direct brief is sufficient for new work
+   without an Issue.
+3. **Human** accepts the result and may squash-merge or explicitly authorize
+   Codex to squash-merge the verified head. Resolve review threads and let
+   GitHub enforce its native ruleset. When merging on authorization, require
+   the approved head to match and confirm the actual merged commit. ChatGPT
+   handoffs are optional for routine delivery.
 
-`Continue`, `Review`, `Fix`, `Verify` and `Status` select the existing task; recover
-its current state first. `Review` by the Executor is self-review. `Technical
-Review <TASK_ID>` belongs in a fresh independent context, source read-only.
-Direct/Quick requests follow this same normal flow; there is no special merge
-bypass. If the task cannot be retrieved or is ambiguous, ask for its canonical
-Issue before editing.
+### Fast and Controlled lanes
 
-Independent review is required for CRITICAL product changes and changes to safety
-controls (CI coverage, distribution or release validation, workflow/merge policy),
-even when their path-selected CI is FAST. Review the complete diff and relevant
-evidence, and record the result on the PR. ChatGPT checks the review during
-Finalize; CI never parses it. A changed head requires the reviewer to assess the
-correction and refresh the result. Bounded corrections remain in the same task.
+Choose by the behavior and authority a change can affect. CI profiles remain
+path-selected and independent of the lane.
+
+- **Fast** covers bounded changes such as copy, ordinary docs, narrow UI work,
+  or small fixes outside safety-critical behavior. The Codex lead can verify
+  these with focused checks and self-review.
+- **Controlled** covers changes that can affect order or item ownership,
+  monetary totals, tax, stock, privacy, permissions, persistence or migration,
+  locking or concurrency, recovery, production gates, or repository safety
+  controls. Before implementing the affected behavior, record the approach,
+  invariants, relevant scenarios, and evidence in the existing Issue or draft
+  PR. Resolve technical issues within the task and ask Human about material
+  changes to product scope or safety. Promote Fast work to Controlled when
+  discovery exposes one of these risks.
+
+A fresh, source-read-only Independent Codex Reviewer is required for CRITICAL
+changes and safety-control changes (CI coverage, distribution, release
+validation, workflow or merge policy), including when CI selects FAST. Use an
+isolated worktree or clean checkout. Give the reviewer the task, complete diff,
+invariants, and relevant evidence. Record the review against the exact PR head
+and fix blocking findings in the same PR. If the head changes, rerun affected
+checks, obtain current-head Required CI, and have the independent reviewer
+assess the delta and affected invariants when review is required. Self-review
+does not meet the independent-review requirement.
+
+### Continue existing work
+
+Resolve short commands such as `Run`, `Continue`, `Review`, `Fix`, `Verify`,
+and `Status` from the current task and GitHub. Read the applicable Issue,
+PR conversation and review submissions, branch, exact head, checks and open
+findings before resuming. Preserve existing scope, Human decisions, unresolved
+findings and task-specific authority. If current records cannot resolve a
+material ambiguity, identify what is missing before acting. Route a legacy
+`Finalize` request to the current PR handoff and confirm Human authorization
+for the verified head before any merge. Legacy handoff records provide context
+and never grant new merge or release authority. `Technical Review` still routes
+to an independent reviewer.
+
+### Hand off the verified PR
+
+Keep the PR in draft until implementation, required review and CI are complete.
+Record the lane, scope, current head, local and runtime evidence including any
+limitations, native Required CI, and applicable review and corrections in the
+PR. Resolve blocking findings and review threads, mark the verified PR ready,
+and record one `READY_FOR_HUMAN_MERGE` handoff. A changed head invalidates the
+handoff until the updated evidence is recorded and Human authorizes that head.
+
+End a task-state handoff with exactly one copy-ready hint in the PR and in the
+user-facing response when there is a next action. The hint grants no authority.
+
+- `Next: Human - Merge PR #<N>` after `READY_FOR_HUMAN_MERGE`.
+- `Next: Human - Decide <task or PR>` when a Human-owned decision blocks work.
+- `Next: Codex - Continue <task or PR>` when Codex work remains.
 
 ## One Required CI
 
@@ -94,9 +137,8 @@ repository SHA drift alone does not invalidate the product certificate.
 
 Merge permission never grants release permission. Version changes, package
 creation, release freeze, tags, GitHub/WordPress.org publication and deployment
-each need explicit task/release authority. WOS-REL-001 stays held until that
-authority exists. WOS-COMPAT-007 resumes separately on accepted lean main;
-preserve its genuine upgrade fixtures and certify the frozen product tree once.
+each need explicit task/release authority. WOS-REL-001 follows the exact scope
+and authority recorded on [Issue #55](https://github.com/yoohwz/wc-order-splitter/issues/55).
 
 ## Operator handoff
 
@@ -109,20 +151,8 @@ its own owner authority and the production Environment gate.
 Before any release Prepare dispatch, Codex must stage/validate the candidate and
 run pinned-equivalent Plugin Check locally, then fix/classify findings and hand
 off exact source/product identities plus raw, policy-accepted and blocking ERROR
-counts. Normal CI, Independent Review and ChatGPT Acceptance follow; changed
-product bytes need a fresh explicitly authorized RELEASE_CERT before publication
-authority is rebound. GitHub Prepare remains the independent fail-closed check,
-not the primary edit/test loop. See the exact WOS policy and local recipe in
-[releasing.md](releasing.md); no Issue parsing or extra normal-PR merge gate is added.
-
-End meaningful task-state responses with one navigation footer. It grants no
-authority. Use `Human / ChatGPT / Finalize <TASK_ID>` only after evidence and
-required review are ready; otherwise identify the actual next action or blocker.
-
-```text
-NEXT_ACTION_HINT
-Who: <Human | ChatGPT | Codex | None>
-Where: <ChatGPT | Codex | GitHub UI | None>
-Command: <copy/paste command | None>
-Expected: <outcome or missing authority>
-```
+counts. Complete normal CI, Independent Review and the Human handoff under this
+workflow. Changed product bytes need a fresh explicitly authorized RELEASE_CERT
+before publication authority is rebound. GitHub Prepare remains the independent
+fail-closed check. See the exact WOS policy and local recipe in
+[releasing.md](releasing.md).

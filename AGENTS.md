@@ -10,30 +10,28 @@ Current code/tests, `inc/domain/`, WooCommerce public CRUD/data-store APIs and
 mutation engine. WordPress.org guidelines and Plugin Check remain distribution
 requirements. Public product claims require implementation evidence.
 
-`docs/workflow.md` is the sole active engineering workflow contract. Resolve the
-canonical GitHub Issue, comments, current PR/branch/head and CI before acting on
-`Run`, `Continue`, `Review`, `Fix`, `Verify` or `Status`. The Issue supplies bounded
-scope and acceptance criteria. Do not reconstruct unavailable task authority.
+`docs/workflow.md` is the sole active engineering workflow contract. Human can
+give a goal directly to Codex. Use one draft PR by default for the brief, checks
+and review. When resuming existing work, recover the applicable Issue and PR
+discussion, review submissions, branch, exact head and CI. Preserve prior scope,
+Human decisions and task-specific authority.
 
-Use `ChatGPT Create -> Codex Run -> ChatGPT Finalize`. Codex implements and gathers
-proportional evidence; a fresh source-read-only Independent Codex Reviewer reviews
-CRITICAL work and safety-control changes. ChatGPT owns Acceptance. The owner must
-explicitly authorize merge of the current accepted head. Use native Required CI,
-resolve review threads and let GitHub enforce its unchanged ruleset at squash
-merge. No Issue/comment parsing or second merge-policy engine belongs in CI.
+Codex owns planning, implementation, evidence, review coordination and
+corrections. Choose the Fast or Controlled lane by semantic risk. A fresh,
+source-read-only Independent Codex Reviewer reviews CRITICAL changes and changes
+to safety controls. Keep PRs draft while implementation, CI or required review
+is incomplete. Use native Required CI, resolve review threads and let GitHub
+enforce its ruleset at squash merge. Human must explicitly authorize merge of
+the verified head. Merge permission does not authorize release, package, tag,
+publication or deployment. Never weaken product tests, production gates or
+repository protection to make governance pass.
 
-Keep PRs draft while implementation, CI or required review is incomplete. Run
-bounded corrections on the same task/PR. Never weaken product tests, production
-gates or repository protection to make governance pass. Stop for architecture or
-scope review if those boundaries would need to change. Merge permission does not
-authorize release, package, tag, publication or deployment.
-
-End meaningful task-state responses with exactly one NEXT_ACTION_HINT footer as
+Use one `Next:` hint when a task-state handoff has a clear next action, as
 defined in `docs/workflow.md`.
 
 ## Production gate authority
 
-Mutable production gate state is owned by `inc/domain/class-wcos-feature-gates.php` and `inc/domain/class-wcos-split-strategy-gates.php` at the exact source SHA under review. Each canonical task must bind its expected workflow and strategy gate map; this governance document defines gate-change policy and must not duplicate a mutable snapshot.
+Mutable production gate state is owned by `inc/domain/class-wcos-feature-gates.php` and `inc/domain/class-wcos-split-strategy-gates.php` at the exact source SHA under review. Each task brief must bind its expected workflow and strategy gate map; this governance document defines gate-change policy and must not duplicate a mutable snapshot.
 
 `WC_Order_Splitter_Safety_Guard::mutations_enabled()` must reflect the code-owned `WCOS_Feature_Gates` state rather than acting as a contradictory second gate.
 
@@ -41,7 +39,7 @@ Changing any production workflow or strategy gate from `false` to `true` is a se
 
 ## Non-negotiable gates
 
-- Preserve the exact code-owned production gate map bound by the canonical task unless the change is the dedicated, explicitly accepted gate-changing milestone for that workflow/strategy.
+- Preserve the exact code-owned production gate map bound by the task brief unless the change is the dedicated, explicitly accepted gate-changing milestone for that workflow/strategy.
 - No constant, option, filter, mu-plugin, or external plugin may enable an unfinished mutation workflow or Split strategy.
 - Never re-enable or bootstrap a legacy mutation handler to make a UI or integration test pass.
 - Production mutation controllers must enter through `WCOS_Mutation_Gateway`; controller code must not instantiate mutation services directly.
