@@ -105,8 +105,7 @@ final class WCOS_Merge_Admin_Controller {
 				'type' => 'shop_order',
 				'status' => array_values(array_filter(array_map('sanitize_key', $statuses))),
 				'limit' => self::SEARCH_SCAN_LIMIT + 1,
-				'orderby' => 'date',
-				'order' => 'DESC',
+				'orderby' => array('date' => 'DESC', 'ID' => 'DESC'),
 			)
 		);
 		// Drop the source before applying the same recent-order window.

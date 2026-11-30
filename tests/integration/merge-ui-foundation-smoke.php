@@ -70,7 +70,7 @@ try {
 	$source->save();
 	for ($index = 0; $index <= WCOS_Merge_Admin_Controller::SEARCH_SCAN_LIMIT; $index++) {
 		$target = wcos_merge_ui_order('merge-ui-newer-' . $index . '-' . wp_generate_uuid4() . '@example.test', 'Newer Private Street');
-		$target->set_date_created($newest_target_at - $index);
+		$target->set_date_created($newest_target_at);
 		$target->save();
 		$targets[] = $target;
 	}
@@ -117,7 +117,9 @@ try {
 
 	$final_page = array_merge($request, array('term' => '', 'page' => WCOS_Merge_Admin_Controller::SEARCH_MAX_PAGE));
 	$last_page = $controller->search_request($final_page);
-	$last_page_targets = array_slice($targets, 1 + WCOS_Merge_Admin_Controller::SEARCH_SCAN_LIMIT - WCOS_Merge_Admin_Controller::SEARCH_LIMIT, WCOS_Merge_Admin_Controller::SEARCH_LIMIT);
+	// All recent targets share a timestamp. The final page must use descending ID.
+	$recent_targets = array_reverse(array_slice($targets, 1));
+	$last_page_targets = array_slice($recent_targets, WCOS_Merge_Admin_Controller::SEARCH_SCAN_LIMIT - WCOS_Merge_Admin_Controller::SEARCH_LIMIT, WCOS_Merge_Admin_Controller::SEARCH_LIMIT);
 	$expected_ids = array_map(static function($target) { return $target->get_id(); }, $last_page_targets);
 	wcos_merge_ui_assert($expected_ids === array_column($last_page['results'], 'id') && false === $last_page['more'], 'A recent source order changed the final browse page.');
 
