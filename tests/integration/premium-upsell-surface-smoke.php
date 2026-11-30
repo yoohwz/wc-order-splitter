@@ -35,6 +35,9 @@ function esc_url($url) {
 function esc_html__($text) {
 	return $text;
 }
+function esc_attr__($text) {
+	return $text;
+}
 
 $settings = wcos_upsell_read($root . '/inc/backend/settings.php');
 $boundary = wcos_upsell_read($root . '/inc/backend/class-wcos-premium-upsell.php');
@@ -90,6 +93,9 @@ require_once $root . '/inc/backend/class-wcos-premium-upsell.php';
 $upsell = WCOS_Premium_Upsell::bootstrap();
 $links = $upsell->add_plugin_action_link(array('<a href="settings">Settings</a>'));
 wcos_upsell_assert(2 === count($links), 'Plugin action link was not inserted.');
+wcos_upsell_assert(false !== strpos($links[1], '>Upgrade Premium <span aria-hidden="true">↗</span></a>'), 'Plugin action link does not show the Upgrade Premium label.');
+wcos_upsell_assert(false !== strpos($links[1], 'style="font-weight: 700;"'), 'Plugin action link must be bold.');
+wcos_upsell_assert(false !== strpos($links[1], 'aria-label="Upgrade Premium (opens in a new tab)"'), 'Plugin action link does not announce the new tab.');
 wcos_upsell_assert(false !== strpos($links[1], WCOS_Premium_Upsell::product_url()), 'Plugin action link does not use the canonical product URL.');
 wcos_upsell_assert(false === strpos($links[1], '?'), 'Plugin action link must not include query or tracking parameters.');
 
