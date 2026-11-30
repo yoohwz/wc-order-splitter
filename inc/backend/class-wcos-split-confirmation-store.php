@@ -310,15 +310,13 @@ final class WCOS_Split_Confirmation_Store {
             }
         }
 
-        // Core caches missing and deleted option names in a shared entry with no TTL.
-        // Prune these one-time keys even when expiry or replay already removed the database row.
+        // Core keeps misses in a shared cache entry with no TTL. Invalidate it
+        // when it contains Split misses to avoid restoring stale negatives for options.
         $notoptions = wp_cache_get('notoptions', 'options');
-        if (is_array($notoptions)) {
-            $remaining = array_filter($notoptions, static function($key) {
-                return 0 !== strpos($key, self::OPTION_PREFIX);
-            }, ARRAY_FILTER_USE_KEY);
-            if (count($remaining) !== count($notoptions)) {
-                wp_cache_set('notoptions', $remaining, 'options');
+        foreach (array_keys((array) $notoptions) as $key) {
+            if (0 === strpos((string) $key, self::OPTION_PREFIX)) {
+                wp_cache_delete('notoptions', 'options');
+                break;
             }
         }
 

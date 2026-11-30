@@ -203,7 +203,8 @@ try {
 	wcos_p2_adapter_assert(isset($notoptions[$expired_key], $notoptions[$unrelated_missing_key]), 'Expected cached misses were not populated.');
 	WCOS_Split_Confirmation_Store::cleanup_expired();
 	$notoptions = wp_cache_get('notoptions', 'options');
-	wcos_p2_adapter_assert(!isset($notoptions[$expired_key]) && isset($notoptions[$unrelated_missing_key]), 'Split cleanup retained the confirmation miss or disturbed another option miss.');
+	wcos_p2_adapter_assert(false === $notoptions, 'Split cleanup retained the shared cache entry containing the confirmation miss.');
+	wcos_p2_adapter_assert(false === get_option($unrelated_missing_key), 'Split cleanup changed the result for an unrelated missing option.');
 
 	$alloptions = wp_load_alloptions();
 	wcos_p2_adapter_assert(!isset($alloptions[$live_key]), 'Manual Split confirmation was autoloaded.');
