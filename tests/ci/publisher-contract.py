@@ -85,7 +85,7 @@ class Product(unittest.TestCase):
         digest = pkg.stage(ROOT, staged)
         self.assertEqual(self.base_digest, DIGEST)
         pkg.verify_tree(self.staged, self.manifest)
-        pkg.metadata(staged, '1.5.0')
+        pkg.metadata(staged, '1.5.1')
         self.assertEqual(digest, pkg.product.product_tree(staged))
         # The old bootstrap identity is historical. Any product edit needs a
         # new certificate; never relabel the old manifest as current evidence.

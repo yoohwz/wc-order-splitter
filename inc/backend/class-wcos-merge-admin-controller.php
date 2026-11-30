@@ -104,12 +104,12 @@ final class WCOS_Merge_Admin_Controller {
 			array(
 				'type' => 'shop_order',
 				'status' => array_values(array_filter(array_map('sanitize_key', $statuses))),
-				'exclude' => array($source->get_id()),
-				'limit' => self::SEARCH_SCAN_LIMIT,
-				'orderby' => 'date',
-				'order' => 'DESC',
+				'limit' => self::SEARCH_SCAN_LIMIT + 1,
+				'orderby' => array('date' => 'DESC', 'ID' => 'DESC'),
 			)
 		);
+		// Drop the source before applying the same recent-order window.
+		$order_ids = array_slice(array_diff($order_ids, array($source->get_id())), 0, self::SEARCH_SCAN_LIMIT);
 		$matches = array();
 		foreach ($order_ids as $order_id) {
 			$order = WCOS_Merge_Canonical_Reader::shop_order($order_id);

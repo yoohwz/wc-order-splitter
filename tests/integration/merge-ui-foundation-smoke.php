@@ -65,8 +65,14 @@ try {
 	$targets[] = wcos_merge_ui_order('merge-ui-target-' . wp_generate_uuid4() . '@example.test', 'Target Secret Street');
 	$targets[0]->set_date_created(time() - DAY_IN_SECONDS);
 	$targets[0]->save();
+	$newest_target_at = time() + DAY_IN_SECONDS;
+	$source->set_date_created($newest_target_at + MINUTE_IN_SECONDS);
+	$source->save();
 	for ($index = 0; $index <= WCOS_Merge_Admin_Controller::SEARCH_SCAN_LIMIT; $index++) {
-		$targets[] = wcos_merge_ui_order('merge-ui-newer-' . $index . '-' . wp_generate_uuid4() . '@example.test', 'Newer Private Street');
+		$target = wcos_merge_ui_order('merge-ui-newer-' . $index . '-' . wp_generate_uuid4() . '@example.test', 'Newer Private Street');
+		$target->set_date_created($newest_target_at);
+		$target->save();
+		$targets[] = $target;
 	}
 
 	ob_start();
@@ -108,6 +114,19 @@ try {
 	}
 	wcos_merge_ui_assert(!$old_target_in_browse, 'Old-target fixture was not outside the bounded recent browse window.');
 	wcos_merge_ui_assert(count($browse['results']) <= WCOS_Merge_Admin_Controller::SEARCH_LIMIT, 'Target browse exceeded its result limit.');
+
+	$final_page = array_merge($request, array('term' => '', 'page' => WCOS_Merge_Admin_Controller::SEARCH_MAX_PAGE));
+	$last_page = $controller->search_request($final_page);
+	// All recent targets share a timestamp. The final page must use descending ID.
+	$recent_targets = array_reverse(array_slice($targets, 1));
+	$last_page_targets = array_slice($recent_targets, WCOS_Merge_Admin_Controller::SEARCH_SCAN_LIMIT - WCOS_Merge_Admin_Controller::SEARCH_LIMIT, WCOS_Merge_Admin_Controller::SEARCH_LIMIT);
+	$expected_ids = array_map(static function($target) { return $target->get_id(); }, $last_page_targets);
+	wcos_merge_ui_assert($expected_ids === array_column($last_page['results'], 'id') && false === $last_page['more'], 'A recent source order changed the final browse page.');
+
+	$source->set_date_created(time() - 2 * DAY_IN_SECONDS);
+	$source->save();
+	$last_page = $controller->search_request($final_page);
+	wcos_merge_ui_assert($expected_ids === array_column($last_page['results'], 'id') && false === $last_page['more'], 'A source outside the browse window let an extra candidate through.');
 
 	$search = $controller->search_request($request);
 	$found_target = null;

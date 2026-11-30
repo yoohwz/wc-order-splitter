@@ -70,7 +70,7 @@ prepare_stages() {
 	git -C "$repo_root" archive "$baseline_sha" | tar -x -C "$baseline_stage"
 	git -C "$repo_root" archive "$candidate_sha" | tar -x -C "$candidate_stage"
 	test "$(sed -n 's/^ \* Version: //p' "$baseline_stage/wc-order-splitter.php" | head -n 1)" = 1.4.11
-	test "$(sed -n 's/^ \* Version: //p' "$candidate_stage/wc-order-splitter.php" | head -n 1)" = 1.5.0
+	test "$(sed -n 's/^ \* Version: //p' "$candidate_stage/wc-order-splitter.php" | head -n 1)" = 1.5.1
 }
 
 reset_after_fault() {

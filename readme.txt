@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 WC tested up to: 11.0
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -104,17 +104,13 @@ No. Staff start Free actions without Premium. Advanced Order Actions is optional
 
 == Changelog ==
 
-= 1.5.0 =
-* New: Reviewed quantity, category, and stock-status Split; Duplicate, Merge, Return, and resumable Bulk Return.
-* Compatibility: Preserved supported Split statuses, shipping settings, fees/coupons, unaffected refund lines, repeat splitting, and eligible 1.4.11 Return relationships.
-* Integrity: Expanded supported Merge cases while protecting historical prices, taxes, stock, payments, and refunds.
-* Safety: Added confirmation, interrupted-operation recovery, and duplicate-execution protection; removed the obsolete automatic external subscription request.
-* UI: Improved order-action dialogs, relationship links, Shop Manager access, and optional Advanced Order Actions discovery.
-* Compatibility: Validated legacy/HPOS/sync storage, WooCommerce 11.0.1, and PHP 7.4, 8.1, and 8.3; WordPress tested up to 7.1.
+= 1.5.1 =
+* Fix: Manual Quantity Split now retains its confirmation if the object cache is cleared between Review Split and Confirm Split.
+* UI: Renamed the link on the Plugins screen to **Upgrade Premium** and made it bold.
 
 Full public release history is available in `changelog.txt`.
 
 == Upgrade Notice ==
 
-= 1.5.0 =
-Back up and test on staging before upgrading from 1.4.11. Adds reviewed order operations and recovery while preserving supported historical values and split relationships. Duplicate creates Pending payment orders; unsupported or ambiguous cases stop for review.
+= 1.5.1 =
+Fixes Manual Quantity Split confirmations lost after an object cache flush. If a Split plan was open before updating, review it again before confirming.

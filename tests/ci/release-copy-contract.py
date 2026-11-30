@@ -32,23 +32,24 @@ def validate(readme, history, plugin):
         require(intent in short.lower(), 'short description lost search intent: ' + intent)
     for key, value in {
         'Contributors': 'yoohw', 'Requires at least': '6.5', 'Tested up to': '7.1',
-        'WC tested up to': '11.0', 'Requires PHP': '7.4', 'Stable tag': '1.5.0',
+        'WC tested up to': '11.0', 'Requires PHP': '7.4', 'Stable tag': '1.5.1',
         'License': 'GPLv3 or later', 'License URI': 'https://www.gnu.org/licenses/gpl-3.0.html',
     }.items():
         require(re.findall(r'^' + re.escape(key) + r': (.*)$', header, re.M) == [value], 'header mismatch: ' + key)
-    require(re.findall(r'^ \* Version: (.*)$', plugin, re.M) == ['1.5.0'], 'plugin version must be 1.5.0')
+    require(re.findall(r'^ \* Version: (.*)$', plugin, re.M) == ['1.5.1'], 'plugin version must be 1.5.1')
     tag_headers = re.findall(r'^Tags: (.*)$', header, re.M)
     require(len(tag_headers) == 1, 'Tags header must be unique')
     tags = [tag.strip().lower() for tag in tag_headers[0].split(',')]
     require(1 <= len(tags) <= 5 and all(tags) and len(set(tags)) == len(tags), 'readme needs 1-5 distinct nonempty tags')
     changelog = readme.split('== Changelog ==\n', 1)[1].split('== Upgrade Notice ==', 1)[0]
-    require(re.findall(r'^= (.+) =$', changelog, re.M) == ['1.5.0'], 'readme changelog must contain only 1.5.0')
+    require(re.findall(r'^= (.+) =$', changelog, re.M) == ['1.5.1'], 'readme changelog must contain only 1.5.1')
     require('`changelog.txt`' in changelog, 'readme must point to full changelog history')
-    versions = re.findall(VERSION_HEADING, history, re.M)
-    require(versions[:2] == ['1.5.0', '1.4.11'], 'full history must start 1.5.0 then 1.4.11')
+    headings = list(re.finditer(VERSION_HEADING, history, re.M))
+    versions = [heading.group(1) for heading in headings]
+    require(versions[:3] == ['1.5.1', '1.5.0', '1.4.11'], 'full history must start 1.5.1, 1.5.0, then 1.4.11')
     require(len(versions) == len(set(versions)), 'full history has duplicate releases')
     require(not re.search(r'\b1\.4\.(?:12|13|14|15)\b', readme + history), 'unpublished versions entered public copy')
-    latest = history.split('= 1.5.0 =', 1)[-1].split('= 1.4.11', 1)[0]
+    latest = history[headings[0].end():headings[1].start()]
     public_copy = readme + '\n' + latest
     require(not re.search(r'WOS-[A-Z]+-\d+|PRODUCT_TREE_SHA|RELEASE_CERT|HUMAN_GATE|TASK_READY|\b[0-9a-f]{40,64}\b', public_copy), 'internal authority entered public copy')
     for stale in (
@@ -99,15 +100,15 @@ class ReleaseCopy(unittest.TestCase):
         self.rejected('== Description ==', 'x' * 10000 + '\n== Description ==', 'below 10 KB')
         self.rejected('merge orders\n', 'merge orders, fulfillment\n', '1-5 distinct')
         self.rejected('merge orders\n', 'split order\n', '1-5 distinct')
-        self.rejected('Stable tag: 1.5.0', 'Stable tag: 1.4.11', 'header mismatch')
-        self.rejected('Version: 1.5.0', 'Version: 1.4.11', 'plugin version', 'plugin')
+        self.rejected('Stable tag: 1.5.1', 'Stable tag: 1.4.11', 'header mismatch')
+        self.rejected('Version: 1.5.1', 'Version: 1.4.11', 'plugin version', 'plugin')
         self.rejected('== Installation ==', '== Description ==', 'sections/order')
         self.rejected('= Split methods =', '= Split methods ==', 'malformed')
 
     def test_changelog_topology_and_history(self):
-        self.rejected('== Upgrade Notice ==', '= 1.4.11 =\n\n== Upgrade Notice ==', 'only 1.5.0')
+        self.rejected('== Upgrade Notice ==', '= 1.4.11 =\n\n== Upgrade Notice ==', 'only 1.5.1')
         self.rejected('`changelog.txt`', 'the archive', 'point to full')
-        self.rejected('= 1.4.11 (Jun 13, 2026) =', '= 1.4.10 =', '1.5.0 then 1.4.11', 'history')
+        self.rejected('= 1.4.11 (Jun 13, 2026) =', '= 1.4.10 =', '1.5.0, then 1.4.11', 'history')
         self.rejected('= 1.4.10 (Apr 24, 2026) =', '= 1.4.15 =', 'unpublished', 'history')
         self.rejected('= 1.4.10 (Apr 24, 2026) =', '= 1.4.11 =', 'duplicate releases', 'history')
 

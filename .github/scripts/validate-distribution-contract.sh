@@ -36,7 +36,7 @@ stable_tag=$(sed -n 's/^Stable tag: //p' "$distribution_root/readme.txt" | head 
 test -n "$plugin_version" || fail "plugin Version is empty"
 test -n "$stable_tag" || fail "Stable tag is empty"
 test "$plugin_version" = "$stable_tag" || fail "plugin Version and Stable tag differ"
-test '1.5.0' = "$plugin_version" || fail "release candidate version must be 1.5.0"
+test '1.5.1' = "$plugin_version" || fail "release candidate version must be 1.5.1"
 
 grep -Fq 'Requires at least: 6.5' "$distribution_root/wc-order-splitter.php" || fail "plugin minimum WordPress version drifted"
 grep -Fq 'Requires at least: 6.5' "$distribution_root/readme.txt" || fail "readme minimum WordPress version drifted"
@@ -49,10 +49,10 @@ readme_changelog=$(sed -n '/^== Changelog ==$/,/^== Upgrade Notice ==$/p' "$dist
 readme_public_versions=$(printf '%s\n' "$readme_changelog" | sed -n -E 's/^= ([0-9]+\.[0-9]+\.[0-9]+)( \([^)]*\))? =$/\1/p')
 file_public_versions=$(sed -n -E 's/^= ([0-9]+\.[0-9]+\.[0-9]+)( \([^)]*\))? =$/\1/p' "$distribution_root/changelog.txt")
 
-test "$(printf '%s\n' "$readme_public_versions" | sed -n '1p')" = '1.5.0' || fail "readme public changelog must start with 1.5.0"
-test "$readme_public_versions" = '1.5.0' || fail "readme public changelog must contain only 1.5.0"
-test "$(printf '%s\n' "$file_public_versions" | sed -n '1p')" = '1.5.0' || fail "changelog.txt must start with public release 1.5.0"
-test "$(printf '%s\n' "$file_public_versions" | sed -n '2p')" = '1.4.11' || fail "changelog.txt must place 1.4.11 immediately after 1.5.0"
+test "$(printf '%s\n' "$readme_public_versions" | sed -n '1p')" = '1.5.1' || fail "readme public changelog must start with 1.5.1"
+test "$readme_public_versions" = '1.5.1' || fail "readme public changelog must contain only 1.5.1"
+test "$(printf '%s\n' "$file_public_versions" | sed -n '1p')" = '1.5.1' || fail "changelog.txt must start with public release 1.5.1"
+test "$(printf '%s\n' "$file_public_versions" | sed -n '2,3p')" = $'1.5.0\n1.4.11' || fail "changelog.txt must preserve 1.5.0 and 1.4.11 immediately after 1.5.1"
 
 if grep -E '^= 1\.4\.(12|13|14|15)( \([^)]*\))? =$' "$distribution_root/readme.txt" "$distribution_root/changelog.txt"; then
   fail "unpublished 1.4.12-1.4.15 entries entered public release history"
