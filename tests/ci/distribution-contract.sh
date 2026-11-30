@@ -66,10 +66,10 @@ expect_failure 'removed telemetry endpoint entered the distribution tree' \
   "$telemetry_source" "$fixture_root/telemetry/distribution/wc-order-splitter"
 
 wrong_version_source=$(make_source_fixture wrong-version)
-sed -i.bak 's/Version: 1.5.0/Version: 1.4.15/' "$wrong_version_source/wc-order-splitter.php"
-sed -i.bak 's/Stable tag: 1.5.0/Stable tag: 1.4.15/' "$wrong_version_source/readme.txt"
+sed -i.bak 's/Version: 1.5.1/Version: 1.4.15/' "$wrong_version_source/wc-order-splitter.php"
+sed -i.bak 's/Stable tag: 1.5.1/Stable tag: 1.4.15/' "$wrong_version_source/readme.txt"
 rm "$wrong_version_source/wc-order-splitter.php.bak" "$wrong_version_source/readme.txt.bak"
-expect_failure 'release candidate version must be 1.5.0' \
+expect_failure 'release candidate version must be 1.5.1' \
   "$wrong_version_source/.github/scripts/validate-distribution-contract.sh" \
   "$wrong_version_source" "$fixture_root/wrong-version/distribution/wc-order-splitter"
 

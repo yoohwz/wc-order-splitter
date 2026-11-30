@@ -2,6 +2,10 @@
 
 == Changelog ==
 
+= 1.5.1 =
+* Fix: Manual Quantity Split now retains its confirmation if the object cache is cleared between Review Split and Confirm Split.
+* UI: Renamed the link on the Plugins screen to **Upgrade Premium** and made it bold.
+
 = 1.5.0 =
 * New / Workflows: Added reviewed Manual Quantity, Category, and Stock Status Split, single-order Duplicate, single-source Merge, Return, and resumable Bulk Return for supported orders.
 * Split Compatibility: Preserved the reviewed source status on new children and respected the configured shipping behavior: source-only shipping or original shipping rows copied to each child while retained on the source. Fees and coupon records stay source-owned; supported historical discounts remain intact.
