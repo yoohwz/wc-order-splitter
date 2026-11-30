@@ -27,6 +27,9 @@ $enabled_allowed_statuses = get_option('order_splitter_status_allowed', array('w
 $enabled_manager_permission = get_option('order_splitter_shop_manager_permission', 'no');
 $enabled_manage_stock = get_option('woocommerce_manage_stock', 'yes');
 $enabled_operation = '';
+$expired_operation = '';
+$abandoned_key = '';
+$enabled_external_cache_before = wp_using_ext_object_cache();
 
 $enabled_admin_id = wp_insert_user(array(
 	'user_login' => 'wcos_p2_enabled_admin_' . wp_generate_password(8, false),
@@ -112,11 +115,35 @@ try {
 	wcos_p2_adapter_assert(false === strpos($dialog_html, 'ProductionPrivateProbe'), 'Production Split dialog leaked billing PII.');
 	wcos_p2_adapter_assert(false === strpos($dialog_html, 'production-private-probe@example.test'), 'Production Split dialog leaked billing email PII.');
 
-	$review = $enabled_controller->review_request(array(
+	$review_request = array(
 		'order_id' => $enabled_source_id,
 		'nonce' => $enabled_nonce,
 		'plan' => $enabled_plan_json,
-	));
+	);
+
+	$failed_write_attempted = false;
+	$fail_confirmation_write = static function($sql) use (&$failed_write_attempted) {
+		if (0 === strpos($sql, 'INSERT INTO') && false !== strpos($sql, "'wcos_split_confirm_")) {
+			$failed_write_attempted = true;
+			return '';
+		}
+		return $sql;
+	};
+	$write_error = null;
+	add_filter('query', $fail_confirmation_write);
+	try {
+		$enabled_controller->review_request($review_request);
+	} catch (RuntimeException $exception) {
+		$write_error = $exception;
+	} finally {
+		remove_filter('query', $fail_confirmation_write);
+	}
+	wcos_p2_adapter_assert($failed_write_attempted && $write_error instanceof RuntimeException
+		&& 'Unable to create the temporary Split confirmation record.' === $write_error->getMessage(), 'Production Review issued a confirmation after a failed option write.');
+
+	// Exercise the transient cache branch even on CI installations using WordPress's core cache.
+	wp_using_ext_object_cache(true);
+	$review = $enabled_controller->review_request($review_request);
 	$enabled_operation = $review['operation_id'];
 	wcos_p2_adapter_assert(!empty($review['preflight']['supported']), 'Production review did not return a supported preflight.');
 	wcos_p2_adapter_assert(2 === (int) $review['summary']['child_count'], 'Production review lost the two-child plan.');
@@ -137,6 +164,41 @@ try {
 		'Production execute accepted an invalid confirmation token.'
 	);
 
+	$live_key = 'wcos_split_confirm_' . hash('sha256', $enabled_operation);
+	$expired_review = $enabled_controller->review_request($review_request);
+	$expired_operation = $expired_review['operation_id'];
+	$expired_key = 'wcos_split_confirm_' . hash('sha256', $expired_operation);
+	$expired_record = get_option($expired_key);
+	wcos_p2_adapter_assert(is_array($expired_record), 'Production Review did not persist a database confirmation.');
+	$expired_record['expires_at'] = time() - 1;
+	update_option($expired_key, $expired_record, false);
+
+	$abandoned_key = 'wcos_split_confirm_' . hash('sha256', wp_generate_uuid4());
+	add_option($abandoned_key, $expired_record, '', false);
+	WCOS_Split_Confirmation_Store::cleanup_expired();
+	wcos_p2_adapter_assert(false === get_option($abandoned_key) && is_array(get_option($live_key)), 'Split cleanup did not isolate expired confirmations from live confirmations.');
+
+	// Reinstall the expired record to exercise the explicit expiry check before a cleanup run.
+	add_option($expired_key, $expired_record, '', false);
+	wcos_p2_enabled_expect_transport(
+		'confirmation_expired',
+		410,
+		static function() use ($enabled_controller, $enabled_source_id, $enabled_nonce, $expired_review) {
+			$enabled_controller->execute_request(array(
+				'order_id' => $enabled_source_id,
+				'nonce' => $enabled_nonce,
+				'operation_id' => $expired_review['operation_id'],
+				'confirmation_token' => $expired_review['confirmation_token'],
+			));
+		},
+		'Production execute accepted an expired confirmation.'
+	);
+	wcos_p2_adapter_assert(null === WCOS_Operation_Journal::get(wc_get_order($enabled_source_id), $expired_operation)
+		&& $source_signature_before === WCOS_Order_Contract_Snapshot::source_signature(wc_get_order($enabled_source_id)), 'Rejected confirmations created authority or changed the source order.');
+
+	$alloptions = wp_load_alloptions();
+	wcos_p2_adapter_assert(!isset($alloptions[$live_key]), 'Manual Split confirmation was autoloaded.');
+	wcos_p2_adapter_assert(wp_cache_flush(), 'Unable to flush the object cache before production Confirm.');
 	$result = $enabled_controller->execute_request(array(
 		'order_id' => $enabled_source_id,
 		'nonce' => $enabled_nonce,
@@ -177,6 +239,7 @@ try {
 	wcos_p2_adapter_assert((int) WCOS_Split_Preflight::POLICY_VERSION === (int) $journal['context']['policy_version'], 'Production Split journal lost its policy-version authority.');
 	wcos_p2_adapter_assert(array_key_exists('price_precision', $journal['context']), 'Production Split journal lost its price precision.');
 
+	WCOS_Split_Confirmation_Store::delete($enabled_operation);
 	$retry_result = $enabled_controller->execute_request(array(
 		'order_id' => $enabled_source_id,
 		'nonce' => $enabled_nonce,
@@ -197,6 +260,13 @@ try {
 	wcos_p2_adapter_assert(false !== wp_next_scheduled(WCOS_Operation_Journal_Retention::CRON_HOOK), 'Journal retention was not scheduled after a production workflow was enabled.');
 	wp_clear_scheduled_hook(WCOS_Operation_Journal_Retention::CRON_HOOK);
 } finally {
+	wp_using_ext_object_cache($enabled_external_cache_before);
+	if ($expired_operation) {
+		WCOS_Split_Confirmation_Store::delete($expired_operation);
+	}
+	if ($abandoned_key) {
+		delete_option($abandoned_key);
+	}
 	if ($enabled_operation) {
 		WCOS_Split_Confirmation_Store::delete($enabled_operation);
 		wcos_p2_adapter_cleanup($enabled_source_id, $enabled_operation);

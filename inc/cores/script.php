@@ -105,6 +105,7 @@ class WC_Order_Splitter_Script {
 		WCOS_Admin_Backbone_Modal_Assets::bootstrap();
 		include_once $root . 'backend/class-wcos-split-request-parser.php';
 		include_once $root . 'backend/class-wcos-split-confirmation-store.php';
+		WCOS_Split_Confirmation_Store::bootstrap();
 		include_once $root . 'backend/class-wcos-split-strategy-review-store.php';
 		include_once $root . 'backend/class-wcos-split-strategy-confirmation-store.php';
 		include_once $root . 'backend/class-wcos-split-admin-controller.php';
