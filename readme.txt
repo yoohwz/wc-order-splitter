@@ -106,7 +106,6 @@ No. Staff start Free actions without Premium. Advanced Order Actions is optional
 
 = 1.5.1 =
 * Fix: Manual Quantity Split now retains its confirmation if the object cache is cleared between Review Split and Confirm Split.
-* UI: Renamed the link on the Plugins screen to **Upgrade Premium** and made it bold.
 
 Full public release history is available in `changelog.txt`.
 
